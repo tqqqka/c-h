@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cvapta - История развития 2025-2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* СБРОС СТИЛЕЙ И БАЗОВЫЕ НАСТРОЙКИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: fixed;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: #0a0a14;
+            color: #ffffff;
+            touch-action: none;
+            overflow: hidden !important;
+        }
+
+        /* ОСНОВНОЙ КОНТЕЙНЕР */
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden !important;
+        }
+
+        /* ШАПКА С ЛОГОТИПОМ */
+        .header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px 16px 12px;
+            background: linear-gradient(180deg, rgba(10, 10, 20, 0.95) 0%, rgba(10, 10, 20, 0.7) 70%, transparent 100%);
+            z-index: 100;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+        }
+
+        .logo-container {
+            margin-bottom: 8px;
+        }
+
+        .logo {
+            height: 60px;
+            width: auto;
+            filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.3));
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 600;
+            background: linear-gradient(90deg, #00e5ff, #8a7cff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2px;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: #a0a0c0;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* КОНТЕЙНЕР ДЛЯ КАРТОЧЕК */
+        .cards-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            padding-top: 100px;
+            padding-bottom: 180px; /* Увеличили для кнопки */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden !important;
+        }
+
+        /* КАРТОЧКА (ОКНО) */
+        .card {
+            position: absolute;
+            width: 90%;
+            max-width: 500px;
+            max-height: 60vh; /* Уменьшили для кнопки */
+            background: rgba(18, 18, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(0, 229, 255, 0.05) inset,
+                0 0 30px rgba(0, 229, 255, 0.1) inset;
+            display: none;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+        }
+
+        .card.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        /* ЗАГОЛОВОК КАРТОЧКИ */
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(0, 229, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 18px;
+            color: #00e5ff;
+        }
+
+        .card-title-section {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .card-date {
+            font-size: 13px;
+            color: #00e5ff;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* КОНТЕНТ КАРТОЧКИ */
+        .card-content {
+            flex: 1;
+            color: #d0d0e0;
+            font-size: 15px;
+            line-height: 1.5;
+            overflow: hidden;
+            padding-right: 4px;
+        }
+
+        .card-content p {
+            margin-bottom: 14px;
+        }
+
+        /* ЭМОДЗИ В ТЕКСТЕ */
+        .emoji {
+            font-size: 16px;
+            margin-right: 6px;
+            display: inline-block;
+            animation: subtleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes subtleFloat {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            25% { transform: translateY(-2px) rotate(2deg); }
+            75% { transform: translateY(1px) rotate(-1deg); }
+        }
+
+        /* ВЫДЕЛЕННЫЙ ТЕКСТ */
+        .highlight {
+            color: #00e5ff;
+            font-weight: 500;
+        }
+
+        /* ЛОКАЦИЯ */
+        .location {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 14px;
+            font-size: 13px;
+            color: #a0a0c0;
+            background: rgba(0, 229, 255, 0.08);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+        }
+
+        .location::before {
+            content: "📍";
+            margin-right: 6px;
+            font-size: 11px;
+        }
+
+        /* БАННЕР СТРИМА */
+        .stream-banner {
+            position: absolute;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 500px;
+            background: linear-gradient(135deg, rgba(100, 65, 165, 0.9), rgba(145, 70, 255, 0.9));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(191, 90, 242, 0.3);
+            border-radius: 16px;
+            padding: 16px 20px;
+            text-align: center;
+            z-index: 90;
+            box-shadow: 
+                0 10px 40px rgba(145, 70, 255, 0.3),
+                0 0 20px rgba(191, 90, 242, 0.2);
+            display: none;
+        }
+
+        .stream-banner.active {
+            display: block;
+            animation: bannerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes bannerSlideUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .stream-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .stream-subtitle {
+            font-size: 14px;
+            color: #e0d0ff;
+            margin-bottom: 12px;
+        }
+
+        /* КНОПКА TWITCH */
+        .twitch-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #9146FF, #643DA5);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 6px 20px rgba(145, 70, 255, 0.4);
+        }
+
+        .twitch-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(145, 70, 255, 0.6);
+            background: linear-gradient(135deg, #a35cff, #7548c5);
+        }
+
+        .twitch-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(145, 70, 255, 0.3);
+        }
+
+        .twitch-icon {
+            font-size: 18px;
+        }
+
+        /* ПАГИНАЦИЯ */
+        .pagination {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            z-index: 100;
+            padding: 0 16px;
+        }
+
+        .pagination-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #00e5ff;
+            transform: scale(1.2);
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 14px;
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(18, 18, 30, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00e5ff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 229, 255, 0.1);
+            border-color: rgba(0, 229, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* ИНДИКАТОР ТЕКУЩЕЙ КАРТОЧКИ */
+        .current-card-indicator {
+            position: absolute;
+            bottom: 110px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 13px;
+            color: #a0a0c0;
+            background: rgba(18, 18, 30, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+        /* ФОН С АНИМАЦИЕЙ */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+        }
+
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            background: #00e5ff;
+            top: 10%;
+            right: 10%;
+            animation: floatCircle 20s ease-in-out infinite alternate;
+        }
+
+        .circle-2 {
+            width: 400px;
+            height: 400px;
+            background: #8a7cff;
+            bottom: 10%;
+            left: 10%;
+            animation: floatCircle 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatCircle {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(100px, 100px) scale(1.1); }
+        }
+
+        /* ФИНАЛЬНАЯ КАРТОЧКА (ОСОБЕННАЯ) */
+        .final-card {
+            background: linear-gradient(135deg, rgba(18, 18, 30, 0.95), rgba(30, 20, 40, 0.95));
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(0, 229, 255, 0.1) inset,
+                0 0 50px rgba(0, 229, 255, 0.15) inset;
+        }
+
+        .final-content {
+            text-align: center;
+        }
+
+        .final-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #00e5ff;
+            margin-bottom: 16px;
+        }
+
+        .final-text {
+            color: #d0d0e0;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* АДАПТИВНОСТЬ */
+        @media (max-width: 480px) {
+            .card {
+                width: 92%;
+                padding: 20px;
+                border-radius: 20px;
+            }
+            
+            .card-title {
+                font-size: 18px;
+            }
+            
+            .card-content {
+                font-size: 14px;
+            }
+            
+            .nav-btn {
+                width: 44px;
+                height: 44px;
+                font-size: 16px;
+            }
+            
+            .current-card-indicator {
+                bottom: 100px;
+                font-size: 12px;
+                padding: 5px 14px;
+            }
+            
+            .logo {
+                height: 50px;
+            }
+            
+            .title {
+                font-size: 18px;
+            }
+            
+            .subtitle {
+                font-size: 10px;
+            }
+            
+            .stream-banner {
+                bottom: 130px;
+                padding: 14px 16px;
+            }
+            
+            .stream-title {
+                font-size: 15px;
+            }
+            
+            .stream-subtitle {
+                font-size: 13px;
+            }
+            
+            .twitch-button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                max-width: 550px;
+                padding: 28px;
+                border-radius: 24px;
+            }
+            
+            .card-title {
+                font-size: 22px;
+            }
+            
+            .card-content {
+                font-size: 16px;
+            }
+            
+            .nav-btn {
+                width: 52px;
+                height: 52px;
+                font-size: 20px;
+            }
+            
+            .header {
+                padding: 20px 20px 16px;
+            }
+            
+            .title {
+                font-size: 22px;
+            }
+            
+            .subtitle {
+                font-size: 12px;
+            }
+            
+            .logo {
+                height: 70px;
+            }
+            
+            .stream-banner {
+                max-width: 550px;
+                padding: 18px 24px;
+            }
+            
+            .stream-title {
+                font-size: 17px;
+            }
+            
+            .stream-subtitle {
+                font-size: 15px;
+            }
+        }
+
+        /* АНИМАЦИЯ ПОЯВЛЕНИЯ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ЗАГЛУШКА ДЛЯ ЛОГОТИПА */
+        .logo-placeholder {
+            height: 60px;
+            width: 180px;
+            background: linear-gradient(90deg, #00e5ff, #8a7cff);
+            -webkit-mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white">Cvapta</text></svg>') center/contain no-repeat;
+            mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white">Cvapta</text></svg>') center/contain no-repeat;
+            margin: 0 auto 8px;
+        }
+
+        @media (max-width: 480px) {
+            .logo-placeholder {
+                height: 50px;
+                width: 150px;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .logo-placeholder {
+                height: 70px;
+                width: 210px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- АНИМИРОВАННЫЙ ФОН -->
+    <div class="animated-background">
+        <div class="bg-circle circle-1"></div>
+        <div class="bg-circle circle-2"></div>
+    </div>
+
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
+    <div class="app-container">
+        <!-- ШАПКА С ЛОГОТИПОМ -->
+        <div class="header">
+            <div class="logo-container">
+                <!-- Заглушка для логотипа Cvapta.png -->
+                <div class="logo-placeholder"></div>
+                <!-- Если есть файл Cvapta.png в папке, раскомментируйте строку ниже -->
+                <!-- <img src="Cvapta.png" alt="Cvapta Logo" class="logo"> -->
+            </div>
+            <h1 class="title">История Cvapta</h1>
+            <p class="subtitle">Год развития 2025-2026</p>
+        </div>
+
+        <!-- КОНТЕЙНЕР КАРТОЧЕК -->
+        <div class="cards-container" id="cardsContainer">
+            <!-- КАРТОЧКА 1: РОЖДЕНИЕ ИГРЫ -->
+            <div class="card active" id="card1">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-birthday-cake"></i>
+                    </div>
+                    <div class="card-title-section">
+                        <h2 class="card-title">Рождение игры</h2>
+                        <div class="card-date">1 ФЕВРАЛЯ 2025 • 19:45</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p><span class="emoji">👨‍💻</span> В <span class="highlight">Санкт-Петербурге</span> Тихон (также известный как tq2ka) сделал первую версию игры Cvapta.</p>
+                    <p><span class="emoji">🎮</span> В игре не было ничего особенного: возможность кликать на лягушку, нету современного дизайна, клики не сохраняются.</p>
+                    <p><span class="emoji">⚡</span> Это был скромный, но важный первый шаг в долгом пути развития проекта.</p>
+                    <div class="location">
+                        Санкт-Петербург
+                    </div>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 2: КЛИКИ - ЗВЁЗДЫ -->
+            <div class="card" id="card2">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="card-title-section">
+                        <h2 class="card-title">Комфортное использование</h2>
+                        <div class="card-date">АПРЕЛЬ 2025</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p><span class="emoji">🚀</span> Спустя время игра Cvapta в Йошкар-Оле получает новую волну обновлений и пользователей на момент апреля 2025 года.</p>
+                    <p><span class="emoji">⚡</span> Разработка идёт продуктивней, впервые появляется возможность выводить звёзды в Telegram за клики в игре.</p>
+                    <p><span class="emoji">💫</span> Это был прорывной момент — игра стала не просто развлечением, а способом получать реальную ценность.</p>
+                    <div class="location">
+                        Йошкар-Ола
+                    </div>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 3: РАСПРОСТРАНЕНИЕ И ИМИДЖ -->
+            <div class="card" id="card3">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-globe-europe"></i>
+                    </div>
+                    <div class="card-title-section">
+                        <h2 class="card-title">Распространение и имидж</h2>
+                        <div class="card-date">АПРЕЛЬ 2025</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p><span class="emoji">🌍</span> В <span class="highlight">Черногории</span> появляется первый логотип для игры, который будет использован в дальнейшем.</p>
+                    <p><span class="emoji">🎨</span> Улучшается дизайн — более комфортный и плавный интерфейс, улучшенная пользовательская опыт.</p>
+                    <p><span class="emoji">🏷️</span> Игра начинает формировать свой уникальный стиль и узнаваемость среди пользователей.</p>
+                    <div class="location">
+                        Черногория
+                    </div>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 4: ХЭЛЛОУИНСКОЕ ОБНОВЛЕНИЕ -->
+            <div class="card" id="card4">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-ghost"></i>
+                    </div>
+                    <div class="card-title-section">
+                        <h2 class="card-title">Перезапись кода</h2>
+                        <div class="card-date">ОКТЯБРЬ 2025 • ХЭЛЛОУИН</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p><span class="emoji">🔄</span> Из-за большого количества багов в игре код пишется с нуля, с новым дизайном и системой.</p>
+                    <p><span class="emoji">🎃</span> Это обновление сделало большой вклад в игру и оно всем понравилось. Наступали хэллоуинские праздники и Cvapta впервые отпраздновала праздник, сделав интересное мероприятие.</p>
+                    <p><span class="emoji">👻</span> Это был важный урок: иногда нужно всё переделать с нуля для качественного результата.</p>
+                    <div class="location">
+                        Прованс, Франция
+                    </div>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 5: НОВОГОДНЕЕ ОБНОВЛЕНИЕ -->
+            <div class="card" id="card5">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-tree"></i>
+                    </div>
+                    <div class="card-title-section">
+                        <h2 class="card-title">Новогодние праздники</h2>
+                        <div class="card-date">ДЕКАБРЬ 2025 - ЯНВАРЬ 2026</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <p><span class="emoji">🎄</span> В Cvapta вышло новогоднее обновление и список новогодних мероприятий.</p>
+                    <p><span class="emoji">⚠️</span> Но, к сожалению, многие были отменены по техническим причинам.</p>
+                    <p><span class="emoji">💭</span> Этот период показал важность тщательного планирования и подготовки к масштабным событиям.</p>
+                    <div class="location">
+                        Москва
+                    </div>
+                </div>
+            </div>
+
+            <!-- КАРТОЧКА 6: ДЕНЬ РОЖДЕНИЯ CVAPTA -->
+            <div class="card final-card" id="card6">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div class="card-title-section">
+                        <h2 class="card-title">День рождения Cvapta!</h2>
+                        <div class="card-date">1 ФЕВРАЛЯ 2026 • СЕГОДНЯ</div>
+                    </div>
+                </div>
+                <div class="card-content final-content">
+                    <h3 class="final-title">Что сейчас?</h3>
+                    <div class="final-text">
+                        <p><span class="emoji">🎂</span> Сегодня - 1 февраля, день рождения Cvapta!</p>
+                        <p><span class="emoji">🆕</span> В игре появилась новая система чеков для более честного вывода, новая система сохранений, скоро появится нейросеть, улучшение дизайна и много чего ещё!</p>
+                        <p><span class="emoji">💬</span> Хочу сказать вам большое спасибо, этот 1-ый год в Cvapta проходил не гладко - всегда были ошибки, баги, НО я их вместе с вами всегда исправлял!</p>
+                        <p><span class="emoji">❤️</span> Моей деятельностью в Cvapta всегда было делать людям счастье давая им за клики звёзды в Telegram, чтобы они могли дарить родственникам, друзьям и знакомым подарки и радовать их, обязанность Cvapta - радовать людей, чтобы они в свою очередь радовали себя и близких.</p>
+                        <p><span class="emoji">🙏</span> Спасибо за всё, спасибо за этот год!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- БАННЕР СТРИМА -->
+        <div class="stream-banner" id="streamBanner">
+            <div class="stream-title">🎉 1 ФЕВРАЛЯ - СТРИМ 20:30 🎉</div>
+            <div class="stream-subtitle">Розыгрыш штор в ванную от Cvapta!</div>
+            <a href="https://www.twitch.tv/cvapta" target="_blank" class="twitch-button">
+                <i class="fab fa-twitch twitch-icon"></i>
+                Перейти на Twitch
+            </a>
+        </div>
+
+        <!-- ИНДИКАТОР ТЕКУЩЕЙ КАРТОЧКИ -->
+        <div class="current-card-indicator" id="currentIndicator">
+            Рождение игры (1 из 6)
+        </div>
+
+        <!-- ПАГИНАЦИЯ -->
+        <div class="pagination">
+            <div class="pagination-dots" id="paginationDots">
+                <div class="dot active" data-index="0"></div>
+                <div class="dot" data-index="1"></div>
+                <div class="dot" data-index="2"></div>
+                <div class="dot" data-index="3"></div>
+                <div class="dot" data-index="4"></div>
+                <div class="dot" data-index="5"></div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn" id="btnPrev">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="nav-btn" id="btnNext">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Страница загружена, начинаем инициализацию...');
+            
+            // ОСНОВНЫЕ ЭЛЕМЕНТЫ
+            const cards = document.querySelectorAll('.card');
+            const dots = document.querySelectorAll('.dot');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+            const currentIndicator = document.getElementById('currentIndicator');
+            const streamBanner = document.getElementById('streamBanner');
+            
+            let currentCardIndex = 0;
+            let isTransitioning = false;
+            const TRANSITION_DURATION = 800;
+            
+            // ТЕКСТЫ ДЛЯ ИНДИКАТОРА
+            const cardTitles = [
+                "Рождение игры",
+                "Клики → Звёзды", 
+                "Распространение и имидж",
+                "Хэллоуинское обновление",
+                "Новогодние праздники",
+                "День рождения Cvapta!"
+            ];
+            
+            // ИНИЦИАЛИЗАЦИЯ ПЕРВОЙ КАРТОЧКИ
+            function initialize() {
+                console.log('Инициализация первой карточки...');
+                
+                // Устанавливаем первую карточку как активную
+                showCard(0);
+                
+                // Скрываем баннер стрима
+                streamBanner.classList.remove('active');
+                
+                // Обновляем индикатор
+                updateIndicator();
+                
+                // Обновляем состояние кнопок
+                updateButtons();
+                
+                // Плавное появление интерфейса
+                document.body.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.style.transition = 'opacity 1s ease';
+                    document.body.style.opacity = '1';
+                }, 100);
+            }
+            
+            // ПОКАЗ КАРТОЧКИ
+            function showCard(index) {
+                if (isTransitioning || index < 0 || index >= cards.length) return;
+                
+                console.log(`Показ карточки ${index + 1}: ${cardTitles[index]}`);
+                isTransitioning = true;
+                
+                // Снимаем активность со всех карточек
+                cards.forEach(card => {
+                    card.classList.remove('active');
+                });
+                
+                // Снимаем активность со всех точек
+                dots.forEach(dot => {
+                    dot.classList.remove('active');
+                });
+                
+                // Устанавливаем новую активную карточку
+                cards[index].classList.add('active');
+                dots[index].classList.add('active');
+                
+                // Показываем баннер стрима только на последней карточке
+                if (index === 5) {
+                    setTimeout(() => {
+                        streamBanner.classList.add('active');
+                    }, 400);
+                } else {
+                    streamBanner.classList.remove('active');
+                }
+                
+                // Обновляем индекс
+                currentCardIndex = index;
+                
+                // Завершаем переход
+                setTimeout(() => {
+                    isTransitioning = false;
+                    updateIndicator();
+                    updateButtons();
+                }, TRANSITION_DURATION);
+            }
+            
+            // СЛЕДУЮЩАЯ КАРТОЧКА (ТОЛЬКО ПО КЛИКУ)
+            function nextCard() {
+                if (currentCardIndex < cards.length - 1) {
+                    showCard(currentCardIndex + 1);
+                }
+            }
+            
+            // ПРЕДЫДУЩАЯ КАРТОЧКА (ТОЛЬКО ПО КЛИКУ)
+            function prevCard() {
+                if (currentCardIndex > 0) {
+                    showCard(currentCardIndex - 1);
+                }
+            }
+            
+            // ОБНОВЛЕНИЕ ИНДИКАТОРА
+            function updateIndicator() {
+                currentIndicator.textContent = `${cardTitles[currentCardIndex]} (${currentCardIndex + 1}/${cards.length})`;
+                currentIndicator.style.animation = 'none';
+                setTimeout(() => {
+                    currentIndicator.style.animation = 'fadeIn 0.3s ease';
+                }, 10);
+            }
+            
+            // ОБНОВЛЕНИЕ КНОПОК
+            function updateButtons() {
+                btnPrev.classList.toggle('disabled', currentCardIndex === 0);
+                btnNext.classList.toggle('disabled', currentCardIndex === cards.length - 1);
+            }
+            
+            // НАСТРОЙКА ОБРАБОТЧИКОВ СОБЫТИЙ
+            function setupEventListeners() {
+                // Кнопки навигации
+                btnPrev.addEventListener('click', function() {
+                    if (!this.classList.contains('disabled') && !isTransitioning) {
+                        prevCard();
+                    }
+                });
+                
+                btnNext.addEventListener('click', function() {
+                    if (!this.classList.contains('disabled') && !isTransitioning) {
+                        nextCard();
+                    }
+                });
+                
+                // Точки пагинации
+                dots.forEach((dot, index) => {
+                    dot.addEventListener('click', function() {
+                        if (!isTransitioning && index !== currentCardIndex) {
+                            showCard(index);
+                        }
+                    });
+                });
+                
+                // Клавиатура (ТОЛЬКО КЛАВИШИ)
+                document.addEventListener('keydown', function(e) {
+                    if (isTransitioning) return;
+                    
+                    switch(e.key) {
+                        case 'ArrowRight':
+                        case 'PageDown':
+                            e.preventDefault();
+                            nextCard();
+                            break;
+                            
+                        case 'ArrowLeft':
+                        case 'PageUp':
+                            e.preventDefault();
+                            prevCard();
+                            break;
+                            
+                        case 'Home':
+                            e.preventDefault();
+                            if (currentCardIndex !== 0) showCard(0);
+                            break;
+                            
+                        case 'End':
+                            e.preventDefault();
+                            if (currentCardIndex !== 5) showCard(5);
+                            break;
+                            
+                        case '1':
+                        case '2':
+                        case '3':
+                        case '4':
+                        case '5':
+                        case '6':
+                            e.preventDefault();
+                            const num = parseInt(e.key) - 1;
+                            if (num >= 0 && num < cards.length && num !== currentCardIndex) {
+                                showCard(num);
+                            }
+                            break;
+                    }
+                });
+                
+                // БЛОКИРОВКА СКРОЛЛА КОЛЕСИКОМ МЫШИ
+                document.addEventListener('wheel', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }, { passive: false, capture: true });
+                
+                // Блокировка touchmove (для мобильных)
+                document.addEventListener('touchmove', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }, { passive: false, capture: true });
+                
+                // Блокировка скролла страницы
+                document.addEventListener('scroll', function(e) {
+                    e.preventDefault();
+                    window.scrollTo(0, 0);
+                    return false;
+                }, { passive: false, capture: true });
+                
+                // Блокировка drag & drop
+                document.addEventListener('dragstart', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+                
+                // Блокировка контекстного меню
+                document.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+            }
+            
+            // ЗАПУСК ИНИЦИАЛИЗАЦИИ
+            setTimeout(() => {
+                initialize();
+                setupEventListeners();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
