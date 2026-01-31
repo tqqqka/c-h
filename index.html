@@ -27,8 +27,8 @@
         body {
             background: #0a0a14;
             color: #ffffff;
-            touch-action: none;
             overflow: hidden !important;
+            cursor: pointer; /* Курсор указывает на кликабельность */
         }
 
         /* ОСНОВНОЙ КОНТЕЙНЕР */
@@ -50,7 +50,7 @@
             z-index: 100;
             text-align: center;
             backdrop-filter: blur(10px);
-            pointer-events: none;
+            pointer-events: none; /* Не блокируем клики на заголовок */
         }
 
         .logo-container {
@@ -87,7 +87,7 @@
             height: 100%;
             position: relative;
             padding-top: 100px;
-            padding-bottom: 180px; /* Увеличили для кнопки */
+            padding-bottom: 60px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -99,7 +99,7 @@
             position: absolute;
             width: 90%;
             max-width: 500px;
-            max-height: 60vh; /* Уменьшили для кнопки */
+            max-height: 75vh;
             background: rgba(18, 18, 30, 0.95);
             backdrop-filter: blur(20px);
             border: 1px solid rgba(0, 229, 255, 0.2);
@@ -171,8 +171,22 @@
             color: #d0d0e0;
             font-size: 15px;
             line-height: 1.5;
-            overflow: hidden;
-            padding-right: 4px;
+            overflow-y: auto;
+            padding-right: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .card-content::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .card-content::-webkit-scrollbar-track {
+            background: rgba(0, 229, 255, 0.05);
+        }
+
+        .card-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 229, 255, 0.3);
+            border-radius: 2px;
         }
 
         .card-content p {
@@ -218,177 +232,22 @@
             font-size: 11px;
         }
 
-        /* БАННЕР СТРИМА */
-        .stream-banner {
-            position: absolute;
-            bottom: 140px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90%;
-            max-width: 500px;
-            background: linear-gradient(135deg, rgba(100, 65, 165, 0.9), rgba(145, 70, 255, 0.9));
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(191, 90, 242, 0.3);
-            border-radius: 16px;
-            padding: 16px 20px;
-            text-align: center;
-            z-index: 90;
-            box-shadow: 
-                0 10px 40px rgba(145, 70, 255, 0.3),
-                0 0 20px rgba(191, 90, 242, 0.2);
-            display: none;
-        }
-
-        .stream-banner.active {
-            display: block;
-            animation: bannerSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes bannerSlideUp {
-            from {
-                opacity: 0;
-                transform: translateX(-50%) translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(-50%) translateY(0);
-            }
-        }
-
-        .stream-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 4px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .stream-subtitle {
-            font-size: 14px;
-            color: #e0d0ff;
-            margin-bottom: 12px;
-        }
-
-        /* КНОПКА TWITCH */
-        .twitch-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            background: linear-gradient(135deg, #9146FF, #643DA5);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            padding: 12px 24px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            box-shadow: 0 6px 20px rgba(145, 70, 255, 0.4);
-        }
-
-        .twitch-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(145, 70, 255, 0.6);
-            background: linear-gradient(135deg, #a35cff, #7548c5);
-        }
-
-        .twitch-button:active {
-            transform: translateY(0);
-            box-shadow: 0 4px 15px rgba(145, 70, 255, 0.3);
-        }
-
-        .twitch-icon {
-            font-size: 18px;
-        }
-
-        /* ПАГИНАЦИЯ */
-        .pagination {
-            position: absolute;
-            bottom: 20px;
-            left: 0;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 14px;
-            z-index: 100;
-            padding: 0 16px;
-        }
-
-        .pagination-dots {
-            display: flex;
-            gap: 8px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .dot.active {
-            background: #00e5ff;
-            transform: scale(1.2);
-            box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 14px;
-        }
-
-        .nav-btn {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: rgba(18, 18, 30, 0.9);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(0, 229, 255, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #00e5ff;
-            font-size: 18px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .nav-btn:hover {
-            background: rgba(0, 229, 255, 0.1);
-            border-color: rgba(0, 229, 255, 0.4);
-            transform: scale(1.05);
-        }
-
-        .nav-btn:active {
-            transform: scale(0.95);
-        }
-
-        .nav-btn.disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
         /* ИНДИКАТОР ТЕКУЩЕЙ КАРТОЧКИ */
         .current-card-indicator {
             position: absolute;
-            bottom: 110px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 13px;
+            font-size: 14px;
             color: #a0a0c0;
             background: rgba(18, 18, 30, 0.9);
             backdrop-filter: blur(10px);
-            padding: 6px 16px;
+            padding: 8px 20px;
             border-radius: 20px;
             border: 1px solid rgba(0, 229, 255, 0.15);
             white-space: nowrap;
             z-index: 100;
+            pointer-events: none;
         }
 
         /* ФОН С АНИМАЦИЕЙ */
@@ -460,6 +319,30 @@
             margin-bottom: 20px;
         }
 
+        /* ПОДСКАЗКА ПО НАЖАТИЮ */
+        .tap-hint {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 13px;
+            color: #8a7cff;
+            background: rgba(18, 18, 30, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(138, 124, 255, 0.2);
+            animation: pulse 2s infinite;
+            z-index: 90;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
         /* АДАПТИВНОСТЬ */
         @media (max-width: 480px) {
             .card {
@@ -476,16 +359,10 @@
                 font-size: 14px;
             }
             
-            .nav-btn {
-                width: 44px;
-                height: 44px;
-                font-size: 16px;
-            }
-            
             .current-card-indicator {
-                bottom: 100px;
+                bottom: 15px;
                 font-size: 12px;
-                padding: 5px 14px;
+                padding: 6px 16px;
             }
             
             .logo {
@@ -500,22 +377,10 @@
                 font-size: 10px;
             }
             
-            .stream-banner {
-                bottom: 130px;
-                padding: 14px 16px;
-            }
-            
-            .stream-title {
-                font-size: 15px;
-            }
-            
-            .stream-subtitle {
-                font-size: 13px;
-            }
-            
-            .twitch-button {
-                padding: 10px 20px;
-                font-size: 14px;
+            .tap-hint {
+                bottom: 50px;
+                font-size: 12px;
+                padding: 6px 14px;
             }
         }
 
@@ -534,12 +399,6 @@
                 font-size: 16px;
             }
             
-            .nav-btn {
-                width: 52px;
-                height: 52px;
-                font-size: 20px;
-            }
-            
             .header {
                 padding: 20px 20px 16px;
             }
@@ -556,17 +415,8 @@
                 height: 70px;
             }
             
-            .stream-banner {
-                max-width: 550px;
-                padding: 18px 24px;
-            }
-            
-            .stream-title {
-                font-size: 17px;
-            }
-            
-            .stream-subtitle {
-                font-size: 15px;
+            .tap-hint {
+                font-size: 14px;
             }
         }
 
@@ -615,7 +465,7 @@
     </div>
 
     <!-- ОСНОВНОЙ КОНТЕЙНЕР -->
-    <div class="app-container">
+    <div class="app-container" id="appContainer">
         <!-- ШАПКА С ЛОГОТИПОМ -->
         <div class="header">
             <div class="logo-container">
@@ -626,6 +476,11 @@
             </div>
             <h1 class="title">История Cvapta</h1>
             <p class="subtitle">Год развития 2025-2026</p>
+        </div>
+
+        <!-- ПОДСКАЗКА ПО НАЖАТИЮ -->
+        <div class="tap-hint" id="tapHint">
+            Нажмите на экран для продолжения
         </div>
 
         <!-- КОНТЕЙНЕР КАРТОЧЕК -->
@@ -759,40 +614,9 @@
             </div>
         </div>
 
-        <!-- БАННЕР СТРИМА -->
-        <div class="stream-banner" id="streamBanner">
-            <div class="stream-title">🎉 1 ФЕВРАЛЯ - СТРИМ 20:30 🎉</div>
-            <div class="stream-subtitle">Розыгрыш штор в ванную от Cvapta!</div>
-            <a href="https://www.twitch.tv/cvapta" target="_blank" class="twitch-button">
-                <i class="fab fa-twitch twitch-icon"></i>
-                Перейти на Twitch
-            </a>
-        </div>
-
         <!-- ИНДИКАТОР ТЕКУЩЕЙ КАРТОЧКИ -->
         <div class="current-card-indicator" id="currentIndicator">
-            Рождение игры (1 из 6)
-        </div>
-
-        <!-- ПАГИНАЦИЯ -->
-        <div class="pagination">
-            <div class="pagination-dots" id="paginationDots">
-                <div class="dot active" data-index="0"></div>
-                <div class="dot" data-index="1"></div>
-                <div class="dot" data-index="2"></div>
-                <div class="dot" data-index="3"></div>
-                <div class="dot" data-index="4"></div>
-                <div class="dot" data-index="5"></div>
-            </div>
-            
-            <div class="nav-buttons">
-                <button class="nav-btn" id="btnPrev">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <button class="nav-btn" id="btnNext">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
+            1 из 6
         </div>
     </div>
 
@@ -803,11 +627,9 @@
             
             // ОСНОВНЫЕ ЭЛЕМЕНТЫ
             const cards = document.querySelectorAll('.card');
-            const dots = document.querySelectorAll('.dot');
-            const btnPrev = document.getElementById('btnPrev');
-            const btnNext = document.getElementById('btnNext');
             const currentIndicator = document.getElementById('currentIndicator');
-            const streamBanner = document.getElementById('streamBanner');
+            const tapHint = document.getElementById('tapHint');
+            const appContainer = document.getElementById('appContainer');
             
             let currentCardIndex = 0;
             let isTransitioning = false;
@@ -830,14 +652,8 @@
                 // Устанавливаем первую карточку как активную
                 showCard(0);
                 
-                // Скрываем баннер стрима
-                streamBanner.classList.remove('active');
-                
                 // Обновляем индикатор
                 updateIndicator();
-                
-                // Обновляем состояние кнопок
-                updateButtons();
                 
                 // Плавное появление интерфейса
                 document.body.style.opacity = '0';
@@ -845,6 +661,15 @@
                     document.body.style.transition = 'opacity 1s ease';
                     document.body.style.opacity = '1';
                 }, 100);
+                
+                // Скрываем подсказку через 6 секунд
+                setTimeout(() => {
+                    tapHint.style.opacity = '0';
+                    tapHint.style.transition = 'opacity 1s ease';
+                    setTimeout(() => {
+                        tapHint.style.display = 'none';
+                    }, 1000);
+                }, 6000);
             }
             
             // ПОКАЗ КАРТОЧКИ
@@ -859,23 +684,8 @@
                     card.classList.remove('active');
                 });
                 
-                // Снимаем активность со всех точек
-                dots.forEach(dot => {
-                    dot.classList.remove('active');
-                });
-                
                 // Устанавливаем новую активную карточку
                 cards[index].classList.add('active');
-                dots[index].classList.add('active');
-                
-                // Показываем баннер стрима только на последней карточке
-                if (index === 5) {
-                    setTimeout(() => {
-                        streamBanner.classList.add('active');
-                    }, 400);
-                } else {
-                    streamBanner.classList.remove('active');
-                }
                 
                 // Обновляем индекс
                 currentCardIndex = index;
@@ -884,18 +694,26 @@
                 setTimeout(() => {
                     isTransitioning = false;
                     updateIndicator();
-                    updateButtons();
+                    
+                    // Скрываем подсказку после первого переключения
+                    if (index > 0) {
+                        tapHint.style.opacity = '0';
+                        tapHint.style.transition = 'opacity 0.5s ease';
+                        setTimeout(() => {
+                            tapHint.style.display = 'none';
+                        }, 500);
+                    }
                 }, TRANSITION_DURATION);
             }
             
-            // СЛЕДУЮЩАЯ КАРТОЧКА (ТОЛЬКО ПО КЛИКУ)
+            // СЛЕДУЮЩАЯ КАРТОЧКА
             function nextCard() {
                 if (currentCardIndex < cards.length - 1) {
                     showCard(currentCardIndex + 1);
                 }
             }
             
-            // ПРЕДЫДУЩАЯ КАРТОЧКА (ТОЛЬКО ПО КЛИКУ)
+            // ПРЕДЫДУЩАЯ КАРТОЧКА
             function prevCard() {
                 if (currentCardIndex > 0) {
                     showCard(currentCardIndex - 1);
@@ -904,50 +722,61 @@
             
             // ОБНОВЛЕНИЕ ИНДИКАТОРА
             function updateIndicator() {
-                currentIndicator.textContent = `${cardTitles[currentCardIndex]} (${currentCardIndex + 1}/${cards.length})`;
+                currentIndicator.textContent = `${currentCardIndex + 1} из ${cards.length}`;
                 currentIndicator.style.animation = 'none';
                 setTimeout(() => {
                     currentIndicator.style.animation = 'fadeIn 0.3s ease';
                 }, 10);
             }
             
-            // ОБНОВЛЕНИЕ КНОПОК
-            function updateButtons() {
-                btnPrev.classList.toggle('disabled', currentCardIndex === 0);
-                btnNext.classList.toggle('disabled', currentCardIndex === cards.length - 1);
-            }
-            
             // НАСТРОЙКА ОБРАБОТЧИКОВ СОБЫТИЙ
             function setupEventListeners() {
-                // Кнопки навигации
-                btnPrev.addEventListener('click', function() {
-                    if (!this.classList.contains('disabled') && !isTransitioning) {
-                        prevCard();
+                // ОБРАБОТЧИК КЛИКА ПО ЭКРАНУ
+                appContainer.addEventListener('click', function(e) {
+                    // Проверяем, что клик не по скроллбару или другим элементам
+                    const target = e.target;
+                    
+                    // Игнорируем клики по скроллбару
+                    if (target.classList.contains('card-content') || 
+                        target.parentElement.classList.contains('card-content')) {
+                        return; // Позволяем скроллить контент
                     }
+                    
+                    if (isTransitioning) return;
+                    
+                    // Нажимаем на любую часть экрана для переключения
+                    nextCard();
                 });
                 
-                btnNext.addEventListener('click', function() {
-                    if (!this.classList.contains('disabled') && !isTransitioning) {
-                        nextCard();
+                // ТАЧ-СОБЫТИЯ ДЛЯ МОБИЛЬНЫХ
+                appContainer.addEventListener('touchstart', function(e) {
+                    // Запоминаем точку касания для определения типа жеста
+                    const touch = e.touches[0];
+                    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+                    
+                    // Если касание в области скролла контента - не блокируем
+                    if (target.classList.contains('card-content') || 
+                        target.parentElement.classList.contains('card-content')) {
+                        return; // Позволяем скроллить контент
                     }
-                });
+                }, { passive: true });
                 
-                // Точки пагинации
-                dots.forEach((dot, index) => {
-                    dot.addEventListener('click', function() {
-                        if (!isTransitioning && index !== currentCardIndex) {
-                            showCard(index);
-                        }
-                    });
-                });
+                appContainer.addEventListener('touchend', function(e) {
+                    if (isTransitioning) return;
+                    
+                    // Простой тап - переключение карточки
+                    nextCard();
+                }, { passive: true });
                 
-                // Клавиатура (ТОЛЬКО КЛАВИШИ)
+                // КЛАВИАТУРА (ДЛЯ ДЕСКТОПА)
                 document.addEventListener('keydown', function(e) {
                     if (isTransitioning) return;
                     
                     switch(e.key) {
                         case 'ArrowRight':
                         case 'PageDown':
+                        case ' ':
+                        case 'Enter':
                             e.preventDefault();
                             nextCard();
                             break;
@@ -983,28 +812,28 @@
                     }
                 });
                 
-                // БЛОКИРОВКА СКРОЛЛА КОЛЕСИКОМ МЫШИ
+                // БЛОКИРОВКА СКРОЛЛА КОЛЕСИКОМ МЫШИ (разрешаем только внутри карточки)
                 document.addEventListener('wheel', function(e) {
+                    // Если колесико внутри карточки - разрешаем скролл контента
+                    const cardContent = document.querySelector('.card.active .card-content');
+                    if (cardContent && (cardContent.contains(e.target) || e.target === cardContent)) {
+                        return; // Разрешаем скролл внутри карточки
+                    }
+                    
+                    // Иначе блокируем
                     e.preventDefault();
-                    e.stopPropagation();
-                    return false;
-                }, { passive: false, capture: true });
+                    
+                    if (isTransitioning) return;
+                    
+                    // Используем колесико для переключения карточек
+                    if (e.deltaY > 0) {
+                        nextCard();
+                    } else if (e.deltaY < 0) {
+                        prevCard();
+                    }
+                }, { passive: false });
                 
-                // Блокировка touchmove (для мобильных)
-                document.addEventListener('touchmove', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    return false;
-                }, { passive: false, capture: true });
-                
-                // Блокировка скролла страницы
-                document.addEventListener('scroll', function(e) {
-                    e.preventDefault();
-                    window.scrollTo(0, 0);
-                    return false;
-                }, { passive: false, capture: true });
-                
-                // Блокировка drag & drop
+                // Блокировка перетаскивания
                 document.addEventListener('dragstart', function(e) {
                     e.preventDefault();
                     return false;
