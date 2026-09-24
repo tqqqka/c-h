@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тихий город</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+    /* Тёмная (ночная) тема — по умолчанию */
+    :root {
+        --sky-top: #070a18;
+        --sky-mid: #141a36;
+        --sky-bottom: #2a2548;
+        --ink: #e4e7f5;
+        --ink-soft: #9aa1c2;
+        --glass: rgba(20, 24, 46, 0.55);
+        --glass-strong: rgba(22, 26, 50, 0.82);
+        --glass-border: rgba(140, 160, 230, 0.18);
+        --field: rgba(10, 13, 30, 0.6);
+        --field-border: rgba(140, 160, 230, 0.2);
+        --chip: rgba(255, 255, 255, 0.07);
+        --chip-hover: rgba(255, 255, 255, 0.14);
+        --shadow: rgba(0, 0, 0, 0.35);
+        --accent: #40e0d0;
+        --accent-soft: rgba(64, 224, 208, 0.2);
+        color-scheme: dark;
+    }
+
+    /* Светлая (закатная) тема */
+    :root[data-theme="light"] {
+        --sky-top: #8ea5cb;
+        --sky-mid: #c8c2dc;
+        --sky-bottom: #f1d8cb;
+        --ink: #3b4460;
+        --ink-soft: #6a7291;
+        --glass: rgba(255, 255, 255, 0.58);
+        --glass-strong: rgba(255, 255, 255, 0.78);
+        --glass-border: rgba(255, 255, 255, 0.75);
+        --field: rgba(255, 255, 255, 0.85);
+        --field-border: rgba(59, 68, 96, 0.15);
+        --chip: rgba(255, 255, 255, 0.7);
+        --chip-hover: #fff;
+        --shadow: rgba(60, 70, 110, 0.15);
+        --accent: #2fc4b4;
+        --accent-soft: rgba(64, 224, 208, 0.18);
+        color-scheme: light;
+    }
+
+    /* Звёзды на ночном небе */
+    #stars {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+            radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.8), transparent 60%),
+            radial-gradient(1px 1px at 27% 8%, rgba(255,255,255,.6), transparent 60%),
+            radial-gradient(1.5px 1.5px at 41% 22%, rgba(255,255,255,.7), transparent 60%),
+            radial-gradient(1px 1px at 58% 12%, rgba(255,255,255,.5), transparent 60%),
+            radial-gradient(1px 1px at 69% 27%, rgba(255,255,255,.6), transparent 60%),
+            radial-gradient(1.5px 1.5px at 83% 9%, rgba(255,255,255,.8), transparent 60%),
+            radial-gradient(1px 1px at 92% 31%, rgba(255,255,255,.5), transparent 60%),
+            radial-gradient(1px 1px at 6% 35%, rgba(255,255,255,.5), transparent 60%),
+            radial-gradient(1px 1px at 35% 38%, rgba(255,255,255,.4), transparent 60%),
+            radial-gradient(1px 1px at 75% 40%, rgba(255,255,255,.4), transparent 60%);
+        transition: opacity 1s ease;
+    }
+
+    :root[data-theme="light"] #stars { opacity: 0; }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+
+    body {
+        font-family: 'Comfortaa', system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+        transition: background 1s ease;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    #scene {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+    }
+
+    #scene:active { cursor: grabbing; }
+
+    .glass {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 10px 40px var(--shadow);
+    }
+
+    /* МЕНЮ ВЫБОРА ГОРОДА */
+    #menu {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 20;
+        transition: opacity 0.8s ease;
+    }
+
+    #menu.hidden { opacity: 0; pointer-events: none; }
+
+    .menu-card {
+        width: 100%;
+        max-width: 440px;
+        border-radius: 28px;
+        padding: 30px 24px 24px;
+        text-align: center;
+        position: relative;
+        background: var(--glass-strong);
+    }
+
+    .menu-card h1 {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .menu-card .lead {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ink-soft);
+        margin-bottom: 22px;
+    }
+
+    .city-form { display: flex; gap: 8px; margin-bottom: 16px; }
+
+    .city-form input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        padding: 13px 16px;
+        border-radius: 16px;
+        border: 1px solid var(--field-border);
+        background: var(--field);
+        outline: none;
+        -webkit-user-select: text;
+        user-select: text;
+    }
+
+    .city-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+    button {
+        font: inherit;
+        color: var(--ink);
+        border: none;
+        cursor: pointer;
+    }
+
+    .primary {
+        padding: 0 18px;
+        border-radius: 16px;
+        font-weight: 600;
+        font-size: 15px;
+        color: #fff;
+        background: linear-gradient(135deg, #43d6c6, #7fa8e6);
+        box-shadow: 0 6px 18px rgba(67, 214, 198, 0.35);
+    }
+
+    .primary:disabled { opacity: 0.5; cursor: default; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+    .chip {
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        background: var(--chip);
+        border: 1px solid var(--glass-border);
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .chip:hover { background: var(--chip-hover); transform: translateY(-1px); }
+    .chip:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+    #status {
+        min-height: 20px;
+        margin-top: 18px;
+        font-size: 13px;
+        color: var(--ink-soft);
+        line-height: 1.5;
+    }
+
+    #status .dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        vertical-align: middle;
+        animation: breathe 1.6s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+        0%, 100% { opacity: 0.25; transform: scale(0.8); }
+        50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .close-menu {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        font-size: 18px;
+        background: transparent;
+        color: var(--ink-soft);
+        display: none;
+    }
+
+    .close-menu.visible { display: block; }
+
+    .credit {
+        margin-top: 14px;
+        font-size: 10px;
+        color: var(--ink-soft);
+        opacity: 0.7;
+    }
+
+    .credit a { color: inherit; }
+
+    /* ИНТЕРФЕЙС ВО ВРЕМЯ ИГРЫ */
+    #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 10;
+        opacity: 0;
+        transition: opacity 1s ease;
+    }
+
+    #hud.visible { opacity: 1; }
+
+    .hud-top {
+        position: absolute;
+        top: max(16px, env(safe-area-inset-top));
+        left: 16px;
+        right: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .city-label {
+        border-radius: 18px;
+        padding: 10px 16px;
+        max-width: 60%;
+    }
+
+    .city-label .name {
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .city-label .note { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+    .counter {
+        border-radius: 18px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: right;
+        line-height: 1.5;
+    }
+
+    .counter small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+
+    .hud-bottom {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .hud-btn {
+        pointer-events: auto;
+        padding: 11px 16px;
+        border-radius: 16px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: transform 0.15s, background 0.2s;
+    }
+
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.on { background: rgba(64, 224, 208, 0.35); }
+
+    #hint {
+        position: absolute;
+        left: 50%;
+        top: calc(max(16px, env(safe-area-inset-top)) + 78px);
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100% - 32px);
+        padding: 9px 16px;
+        border-radius: 14px;
+        font-size: 12px;
+        text-align: center;
+        color: var(--ink-soft);
+        transition: opacity 1.5s ease;
+    }
+
+    @media (max-width: 480px) {
+        .menu-card h1 { font-size: 26px; }
+        .hud-btn { padding: 10px 13px; font-size: 13px; }
+        .city-label { max-width: 55%; }
+    }
+</style>
+</head>
+<body>
+    <div id="stars"></div>
+    <canvas id="scene"></canvas>
+
+    <div id="menu">
+        <div class="menu-card glass">
+            <button class="close-menu" id="closeMenu" aria-label="Закрыть">✕</button>
+            <h1>Тихий город</h1>
+            <p class="lead">Выбери любой город, и он вырастет из тишины.<br>Шарик упадёт с неба, а дома зазвенят колоколами.</p>
+            <form class="city-form" id="cityForm">
+                <input id="cityInput" type="text" placeholder="Любой город…" autocomplete="off" enterkeyhint="go">
+                <button class="primary" id="goBtn" type="submit">Построить</button>
+            </form>
+            <div class="chips" id="chips"></div>
+            <div id="status"><span class="dot"></span>Готовлю физику…</div>
+            <div class="credit">Карты © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a></div>
+        </div>
+    </div>
+
+    <div id="hud">
+        <div class="hud-top">
+            <div class="city-label glass">
+                <div class="name" id="cityName">—</div>
+                <div class="note" id="cityNote"></div>
+            </div>
+            <div class="counter glass">
+                🔔 <span id="bellCount">0</span>
+                <small>домов звенело: <span id="houseCount">0</span></small>
+            </div>
+        </div>
+        <div id="hint" class="glass">Крути камеру пальцем · коснись города, и шарик упадёт туда · WASD и пробел</div>
+        <div class="hud-bottom">
+            <button class="hud-btn glass" id="dropBtn">☁️ С неба</button>
+            <button class="hud-btn glass" id="jumpBtn">⤴ Прыжок</button>
+            <button class="hud-btn glass on" id="autoBtn">∞ Авто</button>
+            <button class="hud-btn glass" id="soundBtn">🔊</button>
+            <button class="hud-btn glass" id="themeBtn" aria-label="Тема">☀️</button>
+            <button class="hud-btn glass" id="cityBtn">🏙 Город</button>
+        </div>
+    </div>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/+esm"
+    }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import RAPIER from 'rapier';
+
+// ============================================================
+// НАСТРОЙКИ
+// ============================================================
+const RADIUS = 380;          // радиус загружаемого района, метры
+const BALL_R = 1.6;          // радиус шарика
+const FIXED_DT = 1 / 60;     // шаг физики
+const MAX_BUILDINGS = 3000;
+
+const PRESETS = [
+    { name: 'Кинешма', lat: 57.4427, lon: 42.1688 },
+    { name: 'Монако', lat: 43.7396, lon: 7.4270 },
+    { name: 'Санкт-Петербург', lat: 59.9390, lon: 30.3159 },
+    { name: 'Москва', lat: 55.7580, lon: 37.6230 },
+    { name: 'Йошкар-Ола', lat: 56.6344, lon: 47.8998 },
+    { name: 'Венеция', lat: 45.4375, lon: 12.3358 },
+    { name: 'Париж', lat: 48.8566, lon: 2.3522 },
+    { name: 'Нью-Йорк', lat: 40.7549, lon: -73.9840 },
+    { name: 'Токио', lat: 35.6595, lon: 139.7005 },
+];
+
+const THEMES = {
+    dark: {
+        palette: ['#3a4262', '#443d60', '#35485c', '#4a4059', '#3b4b57', '#40455f', '#4b4764', '#394257', '#463f55'],
+        roofMix: 0.12, roofTo: 0x9fb0e0,
+        fog: 0x221f40, fogNear: 180, fogFar: 850,
+        ground: 0x151a2e, road: 0x262c4a,
+        hemiSky: 0x6f7fc0, hemiGround: 0x1a1830, hemi: 1.5,
+        sun: 0xaabbff, sunI: 1.1,
+        ballEmissive: 0.7, glowBoost: 1.25,
+    },
+    light: {
+        palette: ['#e9dfd0', '#dcd3e6', '#d0e0d6', '#ead5d0', '#d2dfea', '#efe7d8', '#e2d9cc', '#d8e2dc', '#e6dbe4'],
+        roofMix: 0.35, roofTo: 0xffffff,
+        fog: 0xefd9cf, fogNear: 260, fogFar: 950,
+        ground: 0xe6ded3, road: 0xf6efe6,
+        hemiSky: 0xe4e8ff, hemiGround: 0xe6d2c4, hemi: 1.9,
+        sun: 0xfff0e2, sunI: 1.9,
+        ballEmissive: 0.25, glowBoost: 0.75,
+    },
+};
+let themeName = 'dark';
+try { if (localStorage.getItem('quiet-city-theme') === 'light') themeName = 'light'; } catch (e) { /* без хранилища — тёмная */ }
+let theme = THEMES[themeName];
+const GLOW_COLOR = new THREE.Color(0x40e0d0);
+
+const OVERPASS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+
+// ============================================================
+// ЭЛЕМЕНТЫ ИНТЕРФЕЙСА
+// ============================================================
+const $ = (id) => document.getElementById(id);
+const menu = $('menu'), hud = $('hud'), statusEl = $('status');
+const cityForm = $('cityForm'), cityInput = $('cityInput'), goBtn = $('goBtn');
+const chipsEl = $('chips'), closeMenuBtn = $('closeMenu');
+
+function setStatus(text, busy = false) {
+    statusEl.innerHTML = (busy ? '<span class="dot"></span>' : '') + text;
+}
+
+function setBusy(busy) {
+    goBtn.disabled = busy;
+    chipsEl.querySelectorAll('button').forEach((b) => (b.disabled = busy));
+}
+
+for (const p of PRESETS) {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.type = 'button';
+    b.textContent = p.name;
+    b.addEventListener('click', () => loadCity(p.name, p));
+    chipsEl.appendChild(b);
+}
+
+// ============================================================
+// УТИЛИТЫ
+// ============================================================
+function mulberry32(a) {
+    return function () {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+}
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+async function fetchWithTimeout(url, opts = {}, ms = 30000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// ============================================================
+// ЗАГРУЗКА КАРТЫ ИЗ OPENSTREETMAP
+// ============================================================
+async function geocode(query) {
+    const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&q=' + encodeURIComponent(query);
+    const res = await fetchWithTimeout(url, {}, 15000);
+    if (!res.ok) throw new Error('geocode ' + res.status);
+    const data = await res.json();
+    if (!data.length) return null;
+    return {
+        lat: parseFloat(data[0].lat),
+        lon: parseFloat(data[0].lon),
+        name: data[0].name || data[0].display_name.split(',')[0],
+    };
+}
+
+async function fetchOSM(lat, lon) {
+    const a = `(around:${RADIUS},${lat},${lon})`;
+    const q = `[out:json][timeout:25];(way["building"]${a};relation["building"]${a};way["highway"]${a};);out geom;`;
+    let lastErr;
+    for (const url of OVERPASS) {
+        try {
+            const res = await fetchWithTimeout(url, {
+                method: 'POST',
+                body: 'data=' + encodeURIComponent(q),
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            }, 35000);
+            if (!res.ok) throw new Error('overpass ' + res.status);
+            return await res.json();
+        } catch (e) {
+            lastErr = e;
+        }
+    }
+    throw lastErr;
+}
+
+const ROAD_WIDTH = {
+    motorway: 14, trunk: 12, primary: 11, secondary: 9, tertiary: 8,
+    residential: 6, unclassified: 6, living_street: 5, service: 3.5,
+    pedestrian: 5, footway: 2, path: 1.6, cycleway: 2, steps: 2, track: 3,
+};
+
+const SMALL = new Set(['garage', 'garages', 'shed', 'roof', 'carport', 'kiosk', 'hut']);
+const HOUSES = new Set(['house', 'detached', 'semidetached_house', 'cabin', 'bungalow', 'farm']);
+
+function buildingHeight(tags, rng) {
+    let h = parseFloat(tags.height);
+    if (!isFinite(h)) {
+        const lv = parseFloat(tags['building:levels']);
+        if (isFinite(lv)) h = lv * 3.1 + 1.5;
+    }
+    if (!isFinite(h)) {
+        const t = tags.building;
+        if (SMALL.has(t)) h = 3 + rng();
+        else if (HOUSES.has(t)) h = 6 + rng() * 2.5;
+        else if (t === 'church' || t === 'cathedral') h = 20 + rng() * 12;
+        else h = 8 + rng() * 10;
+    }
+    return clamp(h, 2.5, 400);
+}
+
+function ringArea(pts) {
+    let a = 0;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        a += (pts[j][0] + pts[i][0]) * (pts[j][1] - pts[i][1]);
+    }
+    return Math.abs(a / 2);
+}
+
+function parseOSM(json, lat0, lon0) {
+    const kx = Math.cos(lat0 * Math.PI / 180) * 111320;
+    const kz = 110540;
+    const proj = (g) => [(g.lon - lon0) * kx, -(g.lat - lat0) * kz];
+    const buildings = [];
+    const roads = [];
+
+    function addBuilding(geom, tags, id) {
+        if (!geom || geom.length < 4 || geom.some((g) => !g)) return;
+        const f = geom[0], l = geom[geom.length - 1];
+        if (f.lat !== l.lat || f.lon !== l.lon) return;
+        const pts = [];
+        for (const g of geom.slice(0, -1)) {
+            const p = proj(g);
+            const prev = pts[pts.length - 1];
+            if (!prev || Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 0.05) pts.push(p);
+        }
+        if (pts.length < 3 || ringArea(pts) < 4) return;
+        const rng = mulberry32((id >>> 0) ^ 0x9e3779b9);
+        buildings.push({ pts, h: buildingHeight(tags, rng), seed: rng() });
+    }
+
+    for (const el of json.elements || []) {
+        const tags = el.tags || {};
+        if (el.type === 'way' && tags.building && el.geometry) {
+            addBuilding(el.geometry, tags, el.id);
+        } else if (el.type === 'relation' && tags.building && el.members) {
+            el.members.forEach((m, i) => {
+                if (m.role === 'outer' && m.geometry) addBuilding(m.geometry, tags, el.id * 31 + i);
+            });
+        } else if (el.type === 'way' && tags.highway && el.geometry && !tags.building) {
+            const w = ROAD_WIDTH[tags.highway];
+            if (w && !el.geometry.some((g) => !g)) roads.push({ pts: el.geometry.map(proj), w });
+        }
+    }
+    buildings.sort((a, b) => Math.hypot(...centroid(a.pts)) - Math.hypot(...centroid(b.pts)));
+    return { buildings: buildings.slice(0, MAX_BUILDINGS), roads };
+}
+
+// Воображаемый город — если карта не загрузилась
+function imaginaryCity(name) {
+    const rng = mulberry32(hashStr(name));
+    const buildings = [], roads = [];
+    const block = 44 + rng() * 10, street = 12, span = 7, step = block + street;
+    for (let i = -span; i < span; i++) {
+        for (let j = -span; j < span; j++) {
+            const x0 = i * step + street / 2, z0 = j * step + street / 2;
+            const d = Math.hypot(x0 + block / 2, z0 + block / 2);
+            if (d > RADIUS || rng() < 0.1) continue;
+            const n = 1 + Math.floor(rng() * 3);
+            const tall = Math.max(0, 1 - d / RADIUS);
+            for (let a = 0; a < n; a++) {
+                for (let b = 0; b < 2; b++) {
+                    if (rng() < 0.15) continue;
+                    const lw = block / n, lh = block / 2, m = 1.5 + rng() * 3;
+                    const bx = x0 + a * lw + m, bz = z0 + b * lh + m;
+                    const bw = lw - 2 * m, bl = lh - 2 * m;
+                    if (bw < 5 || bl < 5) continue;
+                    const h = 5 + rng() * 10 + tall * tall * rng() * 55;
+                    buildings.push({ pts: [[bx, bz], [bx + bw, bz], [bx + bw, bz + bl], [bx, bz + bl]], h, seed: rng() });
+                }
+            }
+        }
+    }
+    const ext = span * step;
+    for (let k = -span; k <= span; k++) {
+        roads.push({ pts: [[k * step, -ext], [k * step, ext]], w: 7 });
+        roads.push({ pts: [[-ext, k * step], [ext, k * step]], w: 7 });
+    }
+    return { buildings, roads };
+}
+
+function centroid(pts) {
+    let x = 0, z = 0;
+    for (const p of pts) { x += p[0]; z += p[1]; }
+    return [x / pts.length, z / pts.length];
+}
+
+// ============================================================
+// ЗВУК: СИНТЕЗ КОЛОКОЛА
+// ============================================================
+let audio = null;
+
+function initAudio() {
+    if (audio) { audio.ctx.resume(); return; }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const master = ctx.createGain();
+    master.gain.value = 0.8;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.ratio.value = 4;
+    master.connect(comp).connect(ctx.destination);
+
+    // Мягкая реверберация — длинный хвост, как в пустом соборе
+    const len = Math.floor(ctx.sampleRate * 4.5);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+        const d = ir.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+    }
+    const reverb = ctx.createConvolver();
+    reverb.buffer = ir;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.55;
+    const bus = ctx.createGain();
+    bus.connect(master);
+    bus.connect(reverb).connect(wet).connect(master);
+
+    audio = { ctx, master, bus, muted: false };
+}
+
+// Пентатоника: звучит спокойно в любых сочетаниях
+const SCALE = [-5, -3, 0, 2, 4, 7, 9, 12, 14, 16, 19].map((s) => 220 * Math.pow(2, s / 12));
+
+// Негармонические обертоны колокола: [отношение, громкость, длительность]
+const BELL_PARTIALS = [
+    [0.5, 0.35, 7], [1, 1, 5.5], [1.19, 0.45, 4], [1.56, 0.3, 3], [2, 0.35, 3.2],
+    [2.51, 0.2, 2.2], [2.66, 0.15, 2], [3.01, 0.12, 1.6], [4.1, 0.08, 1.1], [5.4, 0.05, 0.8],
+];
+
+function playBell(freq, vol, pan) {
+    if (!audio || audio.muted) return;
+    const { ctx, bus } = audio;
+    const t = ctx.currentTime + 0.01;
+    const out = ctx.createGain();
+    out.gain.value = vol;
+    if (ctx.createStereoPanner) {
+        const p = ctx.createStereoPanner();
+        p.pan.value = clamp(pan, -0.8, 0.8);
+        out.connect(p).connect(bus);
+    } else {
+        out.connect(bus);
+    }
+    for (const [ratio, amp, dur] of BELL_PARTIALS) {
+        const f = freq * ratio;
+        if (f > 12000) continue;
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = f * (1 + (Math.random() - 0.5) * 0.003);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(amp * 0.16, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(out);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+    }
+}
+
+// Тихий глухой стук при ударе о землю
+function playThud(vol) {
+    if (!audio || audio.muted) return;
+    const { ctx, bus } = audio;
+    const t = ctx.currentTime + 0.01;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(110, t);
+    o.frequency.exponentialRampToValueAtTime(50, t + 0.18);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol * 0.35, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    o.connect(g).connect(bus);
+    o.start(t);
+    o.stop(t + 0.3);
+}
+
+// ============================================================
+// СЦЕНА
+// ============================================================
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(theme.fog, theme.fogNear, theme.fogFar);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 4000);
+camera.position.set(160, 140, 220);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 8;
+controls.maxDistance = 450;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.enablePan = false;
+controls.rotateSpeed = 0.6;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.25;
+
+const hemi = new THREE.HemisphereLight(theme.hemiSky, theme.hemiGround, theme.hemi);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(theme.sun, theme.sunI);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 1, far: 700 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.4;
+scene.add(sun, sun.target);
+const SUN_OFFSET = new THREE.Vector3(140, 260, 90);
+
+const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(2500, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: theme.ground })
+);
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Материал зданий: цвет из вершин + бирюзовое свечение из атрибута glow
+const glowBoost = { value: theme.glowBoost };
+const buildingMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+buildingMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.glowColor = { value: GLOW_COLOR };
+    shader.uniforms.glowBoost = glowBoost;
+    shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
+    shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 glowColor;\nuniform float glowBoost;\nvarying float vGlow;')
+        .replace('#include <emissivemap_fragment>',
+            '#include <emissivemap_fragment>\n' +
+            'float gl = clamp(vGlow, 0.0, 1.5);\n' +
+            'diffuseColor.rgb = mix(diffuseColor.rgb, glowColor, clamp(gl, 0.0, 1.0) * 0.55);\n' +
+            'totalEmissiveRadiance += glowColor * gl * glowBoost;');
+};
+
+const roadMaterial = new THREE.MeshLambertMaterial({
+    color: theme.road,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
+});
+
+// Шарик
+const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(BALL_R, 48, 32),
+    new THREE.MeshStandardMaterial({ color: 0xfffaf3, roughness: 0.3, metalness: 0.05, emissive: 0xfff1e6, emissiveIntensity: theme.ballEmissive })
+);
+ball.castShadow = true;
+ball.visible = false;
+scene.add(ball);
+
+// Мягкая вспышка света в месте удара
+const flash = new THREE.PointLight(0x40e0d0, 0, 80, 1);
+scene.add(flash);
+
+// Расходящиеся кольца от ударов
+const rings = [];
+const ringGeo = new THREE.RingGeometry(0.85, 1, 64).rotateX(-Math.PI / 2);
+function spawnRing(pos) {
+    let r = rings.find((x) => !x.mesh.visible);
+    if (!r) {
+        const mesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+            color: 0x40e0d0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide,
+        }));
+        scene.add(mesh);
+        r = { mesh, t: 0 };
+        rings.push(r);
+    }
+    r.mesh.position.copy(pos);
+    r.mesh.visible = true;
+    r.t = 0;
+}
+
+// ============================================================
+// СОСТОЯНИЕ МИРА
+// ============================================================
+let world = null, eventQueue = null;
+let ballBody = null, ballCollider = null;
+let groundHandle = -1;
+let city = null;               // { mesh, roads, buildings, glowAttr, maxH }
+const colliderToBuilding = new Map();
+const glowing = new Set();
+let bells = 0, housesRung = 0;
+let autoMode = true, restTime = 0, jumpCooldown = 0;
+let lastGroundThud = 0;
+const keys = new Set();
+
+function buildingGeometry(b, index) {
+    const shape = new THREE.Shape(b.pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false, curveSegments: 1 });
+    geo.rotateX(-Math.PI / 2);
+    geo.clearGroups();
+
+    const n = geo.attributes.position.count;
+    const colors = new Float32Array(n * 3);
+    paintBuilding(colors, geo.attributes.normal.array, 0, n, b.seed);
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(n), 1));
+    return geo;
+}
+
+const _base = new THREE.Color(), _roof = new THREE.Color(), _roofTo = new THREE.Color();
+function paintBuilding(colors, normals, start, count, seed) {
+    const pal = theme.palette;
+    _base.set(pal[Math.floor(seed * pal.length) % pal.length]);
+    _roof.copy(_base).lerp(_roofTo.set(theme.roofTo), theme.roofMix);
+    for (let i = start; i < start + count; i++) {
+        const c = normals[i * 3 + 1] > 0.5 ? _roof : _base;
+        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+    }
+}
+
+function repaintCity() {
+    if (!city || !city.mesh.geometry.attributes.color) return;
+    const g = city.mesh.geometry;
+    for (const b of city.buildings) paintBuilding(g.attributes.color.array, g.attributes.normal.array, b.start, b.count, b.seed);
+    g.attributes.color.needsUpdate = true;
+}
+
+function applyTheme(name) {
+    themeName = name;
+    theme = THEMES[name];
+    document.documentElement.dataset.theme = name;
+    scene.fog.color.set(theme.fog);
+    scene.fog.near = theme.fogNear;
+    scene.fog.far = theme.fogFar;
+    hemi.color.set(theme.hemiSky);
+    hemi.groundColor.set(theme.hemiGround);
+    hemi.intensity = theme.hemi;
+    sun.color.set(theme.sun);
+    sun.intensity = theme.sunI;
+    ground.material.color.set(theme.ground);
+    roadMaterial.color.set(theme.road);
+    ball.material.emissiveIntensity = theme.ballEmissive;
+    glowBoost.value = theme.glowBoost;
+    $('themeBtn').textContent = name === 'dark' ? '☀️' : '🌙';
+    repaintCity();
+    try { localStorage.setItem('quiet-city-theme', name); } catch (e) { /* не страшно */ }
+}
+
+function trimeshData(geo) {
+    const p = geo.attributes.position.array;
+    const verts = new Float32Array(p);
+    const idx = [];
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < p.length / 3; i += 3) {
+        a.fromArray(p, i * 3); b.fromArray(p, i * 3 + 3); c.fromArray(p, i * 3 + 6);
+        if (b.sub(a).cross(c.sub(a)).lengthSq() > 1e-8) idx.push(i, i + 1, i + 2);
+    }
+    return { verts, idx: new Uint32Array(idx) };
+}
+
+function roadsGeometry(roads) {
+    const pos = [];
+    const y = 0.06;
+    const quad = (x1, z1, x2, z2, w) => {
+        const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz);
+        if (L < 0.01) return;
+        const nx = (-dz / L) * w, nz = (dx / L) * w;
+        pos.push(x1 + nx, y, z1 + nz, x1 - nx, y, z1 - nz, x2 + nx, y, z2 + nz,
+                 x2 + nx, y, z2 + nz, x1 - nx, y, z1 - nz, x2 - nx, y, z2 - nz);
+    };
+    const joint = (x, z, w) => {
+        for (let k = 0; k < 8; k++) {
+            const a1 = (k / 8) * Math.PI * 2, a2 = ((k + 1) / 8) * Math.PI * 2;
+            pos.push(x, y, z, x + Math.cos(a1) * w, y, z + Math.sin(a1) * w, x + Math.cos(a2) * w, y, z + Math.sin(a2) * w);
+        }
+    };
+    for (const r of roads) {
+        const w = r.w / 2;
+        for (let i = 0; i < r.pts.length - 1; i++) {
+            quad(r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1], w);
+            if (i > 0) joint(r.pts[i][0], r.pts[i][1], w);
+        }
+    }
+    // Треугольники выше собраны по часовой — разворачиваем, чтобы смотрели вверх
+    for (let i = 0; i < pos.length; i += 9) {
+        for (let k = 0; k < 3; k++) {
+            const t = pos[i + 3 + k]; pos[i + 3 + k] = pos[i + 6 + k]; pos[i + 6 + k] = t;
+        }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const normals = new Float32Array(pos.length);
+    for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
+    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    return geo;
+}
+
+function clearCity() {
+    if (city) {
+        scene.remove(city.mesh, city.roads);
+        city.mesh.geometry.dispose();
+        city.roads.geometry.dispose();
+        city = null;
+    }
+    if (world) {
+        world.free();
+        eventQueue.free();
+        world = null;
+    }
+    colliderToBuilding.clear();
+    glowing.clear();
+    bells = 0;
+    housesRung = 0;
+    updateCounters();
+}
+
+function buildCity(data) {
+    clearCity();
+
+    world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+    world.timestep = FIXED_DT;
+    eventQueue = new RAPIER.EventQueue(true);
+
+    const ground = world.createCollider(
+        RAPIER.ColliderDesc.cuboid(3000, 1, 3000).setTranslation(0, -1, 0).setRestitution(0.4).setFriction(0.7)
+    );
+    groundHandle = ground.handle;
+
+    const geos = [];
+    const buildings = [];
+    let offset = 0, maxH = 0;
+    for (const b of data.buildings) {
+        let geo;
+        try {
+            geo = buildingGeometry(b);
+        } catch (e) {
+            continue;
+        }
+        const { verts, idx } = trimeshData(geo);
+        if (!idx.length) { geo.dispose(); continue; }
+        let collider;
+        try {
+            collider = world.createCollider(
+                RAPIER.ColliderDesc.trimesh(verts, idx).setRestitution(0.55).setFriction(0.6)
+            );
+        } catch (e) {
+            geo.dispose();
+            continue;
+        }
+        const count = geo.attributes.position.count;
+        const [cx, cz] = centroid(b.pts);
+        const note = clamp(Math.round((1 - Math.log(b.h / 3) / Math.log(120 / 3)) * (SCALE.length - 1) + (b.seed - 0.5) * 3), 0, SCALE.length - 1);
+        const building = { start: offset, count, seed: b.seed, glow: 0, floor: 0, lastHit: -10, freq: SCALE[note], h: b.h, cx, cz, rung: false };
+        colliderToBuilding.set(collider.handle, buildings.length);
+        buildings.push(building);
+        geos.push(geo);
+        offset += count;
+        maxH = Math.max(maxH, b.h);
+    }
+
+    const merged = geos.length ? mergeGeometries(geos, false) : new THREE.BufferGeometry();
+    geos.forEach((g) => g.dispose());
+    const mesh = new THREE.Mesh(merged, buildingMaterial);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    const roads = new THREE.Mesh(roadsGeometry(data.roads), roadMaterial);
+    roads.receiveShadow = true;
+
+    scene.add(roads, mesh);
+    city = { mesh, roads, buildings, glowAttr: merged.attributes.glow, maxH };
+
+    // Шарик
+    ballBody = world.createRigidBody(
+        RAPIER.RigidBodyDesc.dynamic().setTranslation(0, 200, 0).setCcdEnabled(true).setLinearDamping(0.04).setAngularDamping(0.4)
+    );
+    ballCollider = world.createCollider(
+        RAPIER.ColliderDesc.ball(BALL_R)
+            .setRestitution(0.8)
+            .setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Max)
+            .setFriction(0.5)
+            .setDensity(1)
+            .setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS),
+        ballBody
+    );
+    ball.visible = true;
+
+    // Первое падение — прямо над каким-нибудь домом в центре
+    const near = buildings.filter((b) => Math.hypot(b.cx, b.cz) < 80);
+    const pick = (near.length ? near : buildings)[Math.floor(Math.random() * Math.max(1, (near.length || buildings.length)))];
+    const sx = pick ? pick.cx : 0, sz = pick ? pick.cz : 0;
+    dropAt(sx, sz);
+
+    controls.target.set(sx, dropHeight(), sz);
+    camera.position.set(sx + 70, dropHeight() + 40, sz + 110);
+    controls.autoRotate = false;
+    controls.update();
+}
+
+function dropHeight() {
+    return (city ? city.maxH : 40) + 90;
+}
+
+function dropAt(x, z) {
+    if (!ballBody) return;
+    ballBody.setTranslation({ x, y: dropHeight(), z }, true);
+    ballBody.setLinvel({ x: (Math.random() - 0.5) * 0.6, y: 0, z: (Math.random() - 0.5) * 0.6 }, true);
+    ballBody.setAngvel({ x: Math.random() - 0.5, y: 0, z: Math.random() - 0.5 }, true);
+    restTime = 0;
+}
+
+function jump(strength = 1) {
+    if (!ballBody || jumpCooldown > 0) return;
+    const p = ballBody.translation();
+    const v = ballBody.linvel();
+    // Если укатился далеко — прыгаем обратно к центру города
+    let ang = Math.random() * Math.PI * 2;
+    const dist = Math.hypot(p.x, p.z);
+    if (dist > 160) ang = Math.atan2(-p.z, -p.x) + (Math.random() - 0.5) * 1.2;
+    const hs = (4 + Math.random() * 6) * strength;
+    ballBody.setLinvel({ x: v.x + Math.cos(ang) * hs, y: Math.max(v.y, 0) + (13 + Math.random() * 7) * strength, z: v.z + Math.sin(ang) * hs }, true);
+    jumpCooldown = 0.8;
+    restTime = 0;
+}
+
+// ============================================================
+// УДАРЫ: КОЛОКОЛ И СВЕЧЕНИЕ
+// ============================================================
+const tmpV = new THREE.Vector3();
+let elapsed = 0;
+
+function onBuildingHit(index, speed) {
+    const b = city.buildings[index];
+    if (speed < 2 || elapsed - b.lastHit < 0.5) return;
+    b.lastHit = elapsed;
+
+    const vol = Math.pow(clamp((speed - 1.5) / 22, 0.05, 1), 0.8);
+    const p = ballBody.translation();
+    tmpV.set(p.x, p.y, p.z).project(camera);
+    playBell(b.freq, vol, tmpV.x * 0.7);
+
+    b.glow = Math.max(b.glow, 0.6 + vol * 0.9);
+    b.floor = 0.14;
+    glowing.add(index);
+
+    flash.position.set(p.x, p.y, p.z);
+    flash.intensity = 30 + vol * 60;
+    spawnRing(new THREE.Vector3(p.x, p.y - BALL_R * 0.9, p.z));
+
+    bells++;
+    if (!b.rung) { b.rung = true; housesRung++; }
+    updateCounters();
+}
+
+function updateCounters() {
+    $('bellCount').textContent = bells;
+    $('houseCount').textContent = housesRung;
+}
+
+function updateGlow(dt) {
+    if (!city || !glowing.size) return;
+    const arr = city.glowAttr.array;
+    for (const i of glowing) {
+        const b = city.buildings[i];
+        b.glow = Math.max(b.floor, b.glow - dt * 0.28);
+        arr.fill(b.glow, b.start, b.start + b.count);
+        if (b.glow <= b.floor) glowing.delete(i);
+    }
+    city.glowAttr.needsUpdate = true;
+}
+
+// ============================================================
+// ФИЗИКА
+// ============================================================
+const camDir = new THREE.Vector3();
+
+function physicsStep() {
+    const m = ballBody.mass();
+
+    // Лёгкое подталкивание с клавиатуры относительно камеры
+    let ix = 0, iz = 0;
+    if (keys.has('w') || keys.has('arrowup')) iz += 1;
+    if (keys.has('s') || keys.has('arrowdown')) iz -= 1;
+    if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
+    if (keys.has('d') || keys.has('arrowright')) ix += 1;
+    if (ix || iz) {
+        camera.getWorldDirection(camDir);
+        camDir.y = 0;
+        camDir.normalize();
+        const rx = -camDir.z, rz = camDir.x;
+        const k = 14 * FIXED_DT * m;
+        ballBody.applyImpulse({ x: (camDir.x * iz + rx * ix) * k, y: 0, z: (camDir.z * iz + rz * ix) * k }, true);
+    }
+
+    const v = ballBody.linvel();
+    const speed = Math.hypot(v.x, v.y, v.z);
+
+    world.step(eventQueue);
+
+    eventQueue.drainCollisionEvents((h1, h2, started) => {
+        if (!started) return;
+        const other = h1 === ballCollider.handle ? h2 : h1;
+        const bi = colliderToBuilding.get(other);
+        if (bi !== undefined) {
+            onBuildingHit(bi, speed);
+        } else if (other === groundHandle && speed > 5 && elapsed - lastGroundThud > 0.3) {
+            lastGroundThud = elapsed;
+            playThud(clamp(speed / 30, 0.1, 1));
+        }
+    });
+
+    // Спокойствие: если шарик остановился — он сам подпрыгнет
+    const nv = ballBody.linvel();
+    const ns = Math.hypot(nv.x, nv.y, nv.z);
+    restTime = ns < 0.5 ? restTime + FIXED_DT : 0;
+    if (autoMode && restTime > 2.2) jump();
+
+    const p = ballBody.translation();
+    if (p.y < -20 || Math.hypot(p.x, p.z) > 1100) dropAt(0, 0);
+}
+
+// ============================================================
+// УПРАВЛЕНИЕ
+// ============================================================
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let down = null;
+
+canvas.addEventListener('pointerdown', (e) => {
+    initAudio();
+    down = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    controls.autoRotate = false;
+    hideHint();
+});
+
+canvas.addEventListener('pointerup', (e) => {
+    if (!down || !city || !e.isPrimary) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    const quick = performance.now() - down.t < 350;
+    down = null;
+    if (moved > 8 || !quick) return;
+    pointer.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects([city.mesh, ground], false)[0];
+    if (hit) dropAt(hit.point.x, hit.point.z);
+});
+
+window.addEventListener('keydown', (e) => {
+    if (document.activeElement === cityInput) return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { e.preventDefault(); initAudio(); jump(); return; }
+    keys.add(k);
+});
+window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => keys.clear());
+
+$('dropBtn').addEventListener('click', () => {
+    initAudio();
+    if (!city || !city.buildings.length) return dropAt(0, 0);
+    const p = ballBody.translation();
+    const near = city.buildings.filter((b) => Math.hypot(b.cx - p.x, b.cz - p.z) < 90);
+    const list = near.length ? near : city.buildings;
+    const b = list[Math.floor(Math.random() * list.length)];
+    dropAt(b.cx, b.cz);
+});
+
+$('jumpBtn').addEventListener('click', () => { initAudio(); jump(); });
+
+$('autoBtn').addEventListener('click', (e) => {
+    autoMode = !autoMode;
+    e.currentTarget.classList.toggle('on', autoMode);
+});
+
+$('soundBtn').addEventListener('click', (e) => {
+    initAudio();
+    if (!audio) return;
+    audio.muted = !audio.muted;
+    audio.master.gain.setTargetAtTime(audio.muted ? 0 : 0.8, audio.ctx.currentTime, 0.1);
+    e.currentTarget.textContent = audio.muted ? '🔇' : '🔊';
+});
+
+$('themeBtn').addEventListener('click', () => applyTheme(themeName === 'dark' ? 'light' : 'dark'));
+
+$('cityBtn').addEventListener('click', () => {
+    menu.classList.remove('hidden');
+    closeMenuBtn.classList.add('visible');
+    setStatus('');
+});
+
+closeMenuBtn.addEventListener('click', () => menu.classList.add('hidden'));
+
+let hintTimer = null;
+function hideHint() {
+    if (hintTimer) return;
+    hintTimer = setTimeout(() => ($('hint').style.opacity = '0'), 4000);
+}
+
+cityForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = cityInput.value.trim();
+    if (!q) { cityInput.focus(); return; }
+    const preset = PRESETS.find((p) => p.name.toLowerCase() === q.toLowerCase());
+    loadCity(q, preset);
+});
+
+// ============================================================
+// ЗАГРУЗКА ГОРОДА
+// ============================================================
+let physicsReady = false;
+let loading = false;
+
+async function loadCity(query, preset) {
+    if (!physicsReady || loading) return;
+    initAudio();
+    loading = true;
+    setBusy(true);
+    cityInput.blur();
+
+    let name = preset ? preset.name : query;
+    let data = null;
+    let note = '';
+    try {
+        let place = preset;
+        if (!place) {
+            setStatus('Ищу «' + query + '» на карте…', true);
+            place = await geocode(query);
+            if (!place) throw new Error('not found');
+            name = place.name || query;
+        }
+        setStatus('Собираю дома города ' + name + '… это может занять до 20 секунд', true);
+        const json = await fetchOSM(place.lat, place.lon);
+        data = parseOSM(json, place.lat, place.lon);
+        if (data.buildings.length < 5) throw new Error('empty');
+        note = data.buildings.length + ' домов · OpenStreetMap';
+    } catch (err) {
+        console.warn('Карта не загрузилась, строю воображаемый город:', err);
+        data = imaginaryCity(name);
+        note = 'воображаемый город: карта не загрузилась';
+    }
+
+    setStatus('Строю ' + data.buildings.length + ' домов…', true);
+    await new Promise((r) => setTimeout(r, 30));
+    buildCity(data);
+
+    $('cityName').textContent = name;
+    $('cityNote').textContent = note;
+    menu.classList.add('hidden');
+    hud.classList.add('visible');
+    setStatus('');
+    setBusy(false);
+    loading = false;
+}
+
+// ============================================================
+// ГЛАВНЫЙ ЦИКЛ
+// ============================================================
+let last = performance.now();
+let acc = 0;
+const prevTarget = new THREE.Vector3();
+const ballPos = new THREE.Vector3();
+
+function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    elapsed += dt;
+    jumpCooldown = Math.max(0, jumpCooldown - dt);
+
+    if (world && ballBody) {
+        acc += dt;
+        let steps = 0;
+        while (acc >= FIXED_DT && steps < 5) {
+            physicsStep();
+            acc -= FIXED_DT;
+            steps++;
+        }
+        if (steps === 5) acc = 0;
+
+        const p = ballBody.translation();
+        const q = ballBody.rotation();
+        ball.position.set(p.x, p.y, p.z);
+        ball.quaternion.set(q.x, q.y, q.z, q.w);
+
+        // Камера мягко следует за шариком, сохраняя угол обзора
+        prevTarget.copy(controls.target);
+        ballPos.set(p.x, p.y, p.z);
+        controls.target.lerp(ballPos, 1 - Math.exp(-dt * 3.5));
+        camera.position.add(ballPos.subVectors(controls.target, prevTarget));
+    }
+
+    sun.target.position.copy(controls.target);
+    sun.position.copy(controls.target).add(SUN_OFFSET);
+
+    updateGlow(dt);
+    flash.intensity *= Math.exp(-dt * 2.2);
+
+    for (const r of rings) {
+        if (!r.mesh.visible) continue;
+        r.t += dt;
+        const k = r.t / 1.8;
+        r.mesh.scale.setScalar(2 + k * 16);
+        r.mesh.material.opacity = 0.55 * Math.pow(1 - k, 2);
+        if (k >= 1) r.mesh.visible = false;
+    }
+
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+applyTheme(themeName);
+requestAnimationFrame(frame);
+
+// Фон меню — воображаемый город без физики крутится сам по себе
+(async () => {
+    setBusy(true);
+    try {
+        await RAPIER.init();
+        physicsReady = true;
+        setStatus('');
+        setBusy(false);
+        const demo = imaginaryCity('тишина');
+        const geos = demo.buildings.map((b) => buildingGeometry(b));
+        let off = 0;
+        const ranges = demo.buildings.map((b, i) => {
+            const r = { start: off, count: geos[i].attributes.position.count, seed: b.seed };
+            off += r.count;
+            return r;
+        });
+        const mesh = new THREE.Mesh(mergeGeometries(geos, false), buildingMaterial);
+        geos.forEach((g) => g.dispose());
+        const roads = new THREE.Mesh(roadsGeometry(demo.roads), roadMaterial);
+        mesh.castShadow = mesh.receiveShadow = roads.receiveShadow = true;
+        scene.add(roads, mesh);
+        city = { mesh, roads, buildings: ranges, demo: true, glowAttr: mesh.geometry.attributes.glow, maxH: 60 };
+        controls.target.set(0, 10, 0);
+    } catch (e) {
+        console.error(e);
+        setStatus('Не удалось загрузить физический движок. Проверь интернет и обнови страницу.');
+    }
+})();
+
+window.__game = { loadCity, get ballBody() { return ballBody; }, get bells() { return bells; } };
+</script>
+</body>
+</html>
